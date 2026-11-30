@@ -44,13 +44,13 @@
   "dependencies": {
     "@emailjs/browser": "^5.0.3",
     "mirador": "^4.3.0",
-    "mirador-image-tools": "^1.0.2",
+    "mirador-image-tools": "^1.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-feather": "^2.0.10",
     "react-hook-form": "^7.92.0",
     "react-pdf": "^10.5.0",
-    "react-router": "^8.5.2",
+    "react-router": "^8.5.3",
     "react-select": "^5.10.2"
   },
   "devDependencies": {
