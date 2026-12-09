@@ -88,7 +88,7 @@ const manifests = [
   {folio: '46→', content: '1 Cor 7.30–37', kenyonPlatesPage: 74, kenyonTextPage: {start: 66, range: 2}, petersonPage: 74, canvasIndex: 1, url: 'https://viewer.cbl.ie/viewer/api/v1/records/BP_II_f_46/manifest/'},
   {folio: '47↓', content: '1 Cor 7.37–8.7', kenyonPlatesPage: 75, kenyonTextPage: {start: 67, range: 2}, petersonPage: 75, canvasIndex: 0, url: 'https://viewer.cbl.ie/viewer/api/v1/records/BP_II_f_47/manifest/'},
   {folio: '47→', content: '1 Cor 8.7–9.3', kenyonPlatesPage: 76, kenyonTextPage: {start: 68, range: 2}, petersonPage: 76, canvasIndex: 1, url: 'https://viewer.cbl.ie/viewer/api/v1/records/BP_II_f_47/manifest/'},
-  {folio: '48↓', content: '1 Cor 9.4–1', kenyonPlatesPage: 77, kenyonTextPage: {start: 69, range: 2}, petersonPage: 77, canvasIndex: 0, url: 'https://viewer.cbl.ie/viewer/api/v1/records/BP_II_f_48/manifest/'},
+  {folio: '48↓', content: '1 Cor 9.4–12', kenyonPlatesPage: 77, kenyonTextPage: {start: 69, range: 2}, petersonPage: 77, canvasIndex: 0, url: 'https://viewer.cbl.ie/viewer/api/v1/records/BP_II_f_48/manifest/'},
   {folio: '48→', content: '1 Cor 9.12–20', kenyonPlatesPage: 78, kenyonTextPage: {start: 70, range: 2}, petersonPage: 78, canvasIndex: 1, url: 'https://viewer.cbl.ie/viewer/api/v1/records/BP_II_f_48/manifest/'},
   {folio: '49↓', content: '1 Cor 9.20–10.1', kenyonPlatesPage: 79, kenyonTextPage: {start: 71, range: 2}, petersonPage: 79, canvasIndex: 0, url: 'https://viewer.cbl.ie/viewer/api/v1/records/BP_II_f_49/manifest/'},
   {folio: '49→', content: '1 Cor 10.1–11', kenyonPlatesPage: 80, kenyonTextPage: {start: 72, range: 2}, petersonPage: 80, canvasIndex: 1, url: 'https://viewer.cbl.ie/viewer/api/v1/records/BP_II_f_49/manifest/'},
