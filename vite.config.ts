@@ -1,30 +1,27 @@
 /// <reference types="vitest" />
 /// <reference types="vite-plugin-svgr/client" />
 
-import { defineConfig, normalizePath } from "vite";
-import path from "path";
-import react from "@vitejs/plugin-react-swc";
-import svgr from "vite-plugin-svgr";
-import { viteStaticCopy } from "vite-plugin-static-copy";
-import { createRequire } from "module";
+import { defineConfig, normalizePath } from 'vite';
+import path from 'path';
+import react from '@vitejs/plugin-react';
+import svgr from 'vite-plugin-svgr';
+import { viteStaticCopy } from 'vite-plugin-static-copy';
+import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
 
-const pdfjsDistPath = path.dirname(require.resolve("pdfjs-dist/package.json"));
-const cMapsDir = normalizePath(path.join(pdfjsDistPath, "cmaps"));
-const wasmFiles = normalizePath(path.join(pdfjsDistPath, "wasm", "*"));
+const pdfjsDistPath = path.dirname(require.resolve('pdfjs-dist/package.json'));
+const cMapsDir = normalizePath(path.join(pdfjsDistPath, 'cmaps'));
+const wasmFiles = normalizePath(path.join(pdfjsDistPath, 'wasm', '*'));
 const standardFontsDir = normalizePath(
-  path.join(
-    path.dirname(require.resolve("pdfjs-dist/package.json")),
-    "standard_fonts",
-  ),
+  path.join(path.dirname(require.resolve('pdfjs-dist/package.json')), 'standard_fonts')
 );
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
-  const isProduction = mode === "production";
+  const isProduction = mode === 'production';
   return {
-    base: "/",
+    base: '/',
     plugins: [
       svgr({
         svgrOptions: {
@@ -33,43 +30,41 @@ export default defineConfig(({ mode }) => {
           svgoConfig: {
             plugins: [
               {
-                name: "preset-default",
-                params: { overrides: { removeViewBox: false } },
-              },
-            ],
+                name: 'preset-default',
+                params: { overrides: { removeViewBox: false } }
+              }
+            ]
           },
           titleProp: true,
-          ref: true,
-        },
+          ref: true
+        }
       }),
       react(),
       viteStaticCopy({
         targets: [
-          { src: standardFontsDir, dest: "" },
-          { src: cMapsDir, dest: "" },
-          { src: wasmFiles, dest: "wasm", rename: { stripBase: true } },
-        ],
-      }),
+          { src: standardFontsDir, dest: '' },
+          { src: cMapsDir, dest: '' },
+          { src: wasmFiles, dest: 'wasm', rename: { stripBase: true } }
+        ]
+      })
     ],
     server: { hmr: true, port: 3000, open: true },
-    build: { outDir: "dist" },
-    publicDir: "src/static",
+    build: { outDir: 'dist' },
+    publicDir: 'src/static',
     resolve: {
-      alias: { "@styles": path.resolve(import.meta.dirname, "src/styles") },
+      alias: { '@styles': path.resolve(import.meta.dirname, 'src/styles') }
     },
     css: {
       modules: {
-        generateScopedName: isProduction
-          ? "[hash:base64]"
-          : "[path][name]_[local]",
+        generateScopedName: isProduction ? '[hash:base64]' : '[path][name]_[local]'
       },
-      preprocessorOptions: { scss: { api: "modern" } },
+      preprocessorOptions: { scss: { api: 'modern' } }
     },
     test: {
       globals: true,
-      environment: "jsdom",
-      include: ["**/*.test.tsx"],
-      setupFiles: "./vitestSetup.ts",
-    },
+      environment: 'jsdom',
+      include: ['**/*.test.tsx'],
+      setupFiles: './vitestSetup.ts'
+    }
   };
 });
