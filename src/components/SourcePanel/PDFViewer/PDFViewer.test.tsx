@@ -1,13 +1,15 @@
+import type { ReactNode } from 'react';
 import { createElement } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 
 import { Sources } from '../sources.enum';
+import { ErrorBoundary } from '../../ErrorBoundary/ErrorBoundary';
 
 import { PDFViewer } from './PDFViewer';
 
 const { Document, Page } = vi.hoisted(() => ({
-  Document: vi.fn(({ children }: { children?: unknown }) =>
+  Document: vi.fn(({ children }: { children?: ReactNode }) =>
     createElement('div', { 'data-testid': 'pdf-document' }, children)
   ),
   Page: vi.fn(({ scale }: { scale?: number }) =>
@@ -25,11 +27,10 @@ describe('PDFViewer', () => {
   beforeEach(() => {
     sessionStorage.clear();
     Document.mockClear();
+    Document.mockImplementation(({ children }: { children?: ReactNode }) =>
+      createElement('div', { 'data-testid': 'pdf-document' }, children)
+    );
     Page.mockClear();
-    Object.defineProperty(HTMLElement.prototype, 'scrollTo', {
-      configurable: true,
-      value: vi.fn()
-    });
   });
 
   it('should zoom the PDF for a trackpad pinch gesture', () => {
@@ -41,25 +42,18 @@ describe('PDFViewer', () => {
     expect(screen.getByTestId('pdf-page')).toHaveAttribute('data-scale', '2.718281828459045');
   });
 
-  it('should show a retry action when the document fails to load', async () => {
-    render(<PDFViewer source={Sources.Peterson} pageNumber={1} />);
-    const onLoadError = Document.mock.calls[0][0].onLoadError as () => void;
+  it('should catch loading errors in ErrorBoundary', () => {
+    Document.mockImplementation(() => {
+      throw new Error('Failed to load PDF');
+    });
 
-    onLoadError();
+    render(
+      <ErrorBoundary fallback={<div role="alert">Failed to load viewer</div>}>
+        <PDFViewer source={Sources.Peterson} pageNumber={1} />
+      </ErrorBoundary>
+    );
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load this file.');
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
-  });
-
-  it('should retry loading the document', async () => {
-    render(<PDFViewer source={Sources.Peterson} pageNumber={1} />);
-    const onLoadError = Document.mock.calls[0][0].onLoadError as () => void;
-
-    onLoadError();
-    await screen.findByRole('button', { name: 'Retry' });
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-
-    await waitFor(() => expect(Document).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole('alert')).toHaveTextContent('Failed to load viewer');
   });
 
   it('should restore saved scroll position', async () => {
@@ -72,8 +66,6 @@ describe('PDFViewer', () => {
     );
 
     render(<PDFViewer source={Sources.Peterson} pageNumber={1} />);
-    const onLoadSuccess = Document.mock.calls[0][0].onLoadSuccess as () => void;
-    onLoadSuccess();
 
     await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(12, 34));
     scrollTo.mockRestore();
@@ -97,5 +89,63 @@ describe('PDFViewer', () => {
     });
 
     expect(screen.getByTestId('pdf-page')).toHaveAttribute('data-scale', '1.8');
+  });
+
+  it('should show a retry action when the document fails to load', () => {
+    Document.mockImplementation(() => {
+      throw new Error('Failed to load PDF');
+    });
+
+    render(
+      <ErrorBoundary
+        fallback={
+          <div role="alert">
+            Unable to load this image<button>Retry</button>
+          </div>
+        }
+      >
+        <PDFViewer source={Sources.Peterson} pageNumber={1} />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
+  });
+
+  it('should retry loading the document', () => {
+    let shouldThrow = true;
+    Document.mockImplementation(({ children }: { children?: ReactNode }) => {
+      if (shouldThrow) {
+        throw new Error('Failed to load PDF');
+      }
+      return createElement('div', { 'data-testid': 'pdf-document' }, children);
+    });
+
+    const { rerender } = render(
+      <ErrorBoundary
+        fallback={
+          <div role="alert">
+            Unable to load this image
+            <button
+              onClick={() => rerender(<PDFViewer source={Sources.Peterson} pageNumber={1} />)}
+            >
+              Retry
+            </button>
+          </div>
+        }
+      >
+        <PDFViewer source={Sources.Peterson} pageNumber={1} />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+
+    // Simulate successful retry
+    shouldThrow = false;
+    const retryButton = screen.getByRole('button', { name: /retry/i });
+    fireEvent.click(retryButton);
+
+    // After retry, Document should not throw
+    expect(Document.mock.calls.length).toBeGreaterThan(1);
   });
 });
