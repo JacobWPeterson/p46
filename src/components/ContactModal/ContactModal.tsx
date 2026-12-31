@@ -85,7 +85,7 @@ export const ContactModal = ({ show, onHide }: ContactModalProps): ReactElement 
               <label className={styles.FormSection}>
                 Name
                 <input
-                  autoComplete="true"
+                  autoComplete="name"
                   className={styles.TextInput}
                   type="text"
                   placeholder="e.g., Paul Maas"
@@ -101,7 +101,7 @@ export const ContactModal = ({ show, onHide }: ContactModalProps): ReactElement 
               <label className={styles.FormSection}>
                 Email
                 <input
-                  autoComplete="true"
+                  autoComplete="email"
                   className={styles.TextInput}
                   type="text"
                   placeholder="Enter your email address"
