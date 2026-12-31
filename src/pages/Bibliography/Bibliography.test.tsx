@@ -15,5 +15,12 @@ describe('Bibliography', () => {
         name: 'Online Anonymous Resources'
       })
     ).toBeInTheDocument();
+
+    expect(screen.getByText(/These links to Amazon are affiliate links/)).toBeInTheDocument();
+
+    const amazonLink = screen.getByRole('link', { name: /God’s Library/ });
+
+    expect(amazonLink).toHaveAttribute('href', expect.stringContaining('tag=jacobwpeterso-20'));
+    expect(amazonLink).toHaveAttribute('href', expect.stringContaining('i=stripbooks'));
   });
 });
